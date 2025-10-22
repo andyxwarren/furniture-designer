@@ -6,7 +6,8 @@
       "WebFetch(domain:localhost)",
       "Bash(netstat:*)",
       "Bash(findstr:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(npm run build)"
     ],
     "deny": [],
     "ask": []

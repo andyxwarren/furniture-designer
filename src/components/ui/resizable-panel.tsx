@@ -79,7 +79,7 @@ export function ResizablePanel({
   return (
     <div
       ref={panelRef}
-      className="relative bg-white border-l shadow-lg overflow-y-auto"
+      className="relative bg-white border-l shadow-lg h-full"
       style={{ width: `${width}px` }}
     >
       {/* Resize handle */}

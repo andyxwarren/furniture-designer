@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useDesignerStore } from '@/store/useDesignerStore';
 

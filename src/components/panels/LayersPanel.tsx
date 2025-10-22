@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useDesignerStore } from '@/store/useDesignerStore';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Eye, EyeOff, Lock, Unlock, Plus, Trash2 } from 'lucide-react';
 
 export function LayersPanel() {
@@ -67,35 +66,35 @@ export function LayersPanel() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-8 w-8"
                       onClick={() => updateLayer(layer.id, { visible: !layer.visible })}
                     >
                       {layer.visible ? (
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-4 w-4" />
                       ) : (
-                        <EyeOff className="h-3 w-3" />
+                        <EyeOff className="h-4 w-4" />
                       )}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-8 w-8"
                       onClick={() => updateLayer(layer.id, { locked: !layer.locked })}
                     >
                       {layer.locked ? (
-                        <Lock className="h-3 w-3" />
+                        <Lock className="h-4 w-4" />
                       ) : (
-                        <Unlock className="h-3 w-3" />
+                        <Unlock className="h-4 w-4" />
                       )}
                     </Button>
                     {layer.id !== 'default' && (
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6"
+                        className="h-8 w-8"
                         onClick={() => deleteLayer(layer.id)}
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
                   </div>

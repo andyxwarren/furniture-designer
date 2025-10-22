@@ -1,14 +1,12 @@
 import { useRef, useState, useEffect } from 'react';
 import { Stage, Layer, Rect, Circle, Line, Text, Group, Transformer } from 'react-konva';
 import { useDesignerStore } from '@/store/useDesignerStore';
+import { useResponsiveCanvas } from '@/hooks/useResponsiveCanvas';
 import { snapToGrid } from '@/utils/measurements';
 import { generateShapeId, isPointInShape } from '@/utils/shapeHelpers';
 import type { Shape, RectangleShape, CircleShape, LShape } from '@/types/shapes';
 import { convertToDisplayUnit, getUnitLabel } from '@/utils/measurements';
 import type Konva from 'konva';
-
-const CANVAS_WIDTH = 1200;
-const CANVAS_HEIGHT = 800;
 
 export function Canvas2D() {
   const {
@@ -23,6 +21,8 @@ export function Canvas2D() {
     updateViewSettings,
     layers,
   } = useDesignerStore();
+
+  const canvasDimensions = useResponsiveCanvas();
 
   const [isDrawing, setIsDrawing] = useState(false);
   const [tempShape, setTempShape] = useState<Shape | null>(null);
@@ -295,11 +295,11 @@ export function Canvas2D() {
     const gridSize = viewSettings.gridSize;
 
     // Vertical lines
-    for (let i = 0; i <= CANVAS_WIDTH / gridSize; i++) {
+    for (let i = 0; i <= canvasDimensions.width / gridSize; i++) {
       gridLines.push(
         <Line
           key={`v-${i}`}
-          points={[i * gridSize, 0, i * gridSize, CANVAS_HEIGHT]}
+          points={[i * gridSize, 0, i * gridSize, canvasDimensions.height]}
           stroke="#e0e0e0"
           strokeWidth={0.5}
         />
@@ -307,11 +307,11 @@ export function Canvas2D() {
     }
 
     // Horizontal lines
-    for (let i = 0; i <= CANVAS_HEIGHT / gridSize; i++) {
+    for (let i = 0; i <= canvasDimensions.height / gridSize; i++) {
       gridLines.push(
         <Line
           key={`h-${i}`}
-          points={[0, i * gridSize, CANVAS_WIDTH, i * gridSize]}
+          points={[0, i * gridSize, canvasDimensions.width, i * gridSize]}
           stroke="#e0e0e0"
           strokeWidth={0.5}
         />
@@ -424,11 +424,12 @@ export function Canvas2D() {
             <>
               <Text
                 x={lShape.x + lShape.width / 2}
-                y={lShape.y - 10}
+                y={lShape.y - 15}
                 text={`${convertToDisplayUnit(lShape.width, viewSettings.measurementSystem)}${getUnitLabel(viewSettings.measurementSystem)}`}
                 fontSize={12}
                 fill="#000"
                 align="center"
+                verticalAlign="middle"
               />
               <Text
                 x={lShape.x - 15}
@@ -437,6 +438,7 @@ export function Canvas2D() {
                 fontSize={12}
                 fill="#000"
                 align="center"
+                verticalAlign="middle"
                 rotation={-90}
               />
             </>
@@ -458,11 +460,12 @@ export function Canvas2D() {
             <>
               <Text
                 x={rectShape.x + rectShape.width / 2}
-                y={rectShape.y - 10}
+                y={rectShape.y - 15}
                 text={`${convertToDisplayUnit(rectShape.width, viewSettings.measurementSystem)}${getUnitLabel(viewSettings.measurementSystem)}`}
                 fontSize={12}
                 fill="#000"
                 align="center"
+                verticalAlign="middle"
               />
               <Text
                 x={rectShape.x - 15}
@@ -471,6 +474,7 @@ export function Canvas2D() {
                 fontSize={12}
                 fill="#000"
                 align="center"
+                verticalAlign="middle"
                 rotation={-90}
               />
             </>
@@ -575,11 +579,11 @@ export function Canvas2D() {
   };
 
   return (
-    <div className="flex-1 bg-gray-100 flex items-center justify-center relative">
+    <div className="flex-1 bg-gray-100 flex items-center justify-center relative canvas-container">
       <Stage
         ref={stageRef}
-        width={CANVAS_WIDTH}
-        height={CANVAS_HEIGHT}
+        width={canvasDimensions.width}
+        height={canvasDimensions.height}
         scaleX={viewSettings.zoom}
         scaleY={viewSettings.zoom}
         x={viewSettings.panX}
