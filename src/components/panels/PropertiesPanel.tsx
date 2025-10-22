@@ -3,7 +3,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Trash2, Square } from 'lucide-react';
 import { convertToDisplayUnit, getUnitLabel, convertFromDisplayUnit } from '@/utils/measurements';
-import type { CircleShape, RectangleShape } from '@/types/shapes';
+import type { CircleShape, RectangleShape, LShape } from '@/types/shapes';
 
 export function PropertiesPanel() {
   const { shapes, selectedShapeIds, updateShape, deleteSelectedShapes, viewSettings } =
@@ -77,8 +77,8 @@ export function PropertiesPanel() {
             </div>
           </div>
 
-          {/* Dimensions */}
-          {selectedShape.type !== 'circle' && (
+          {/* Dimensions - Rectangle */}
+          {(selectedShape.type === 'rectangle' || selectedShape.type === 'room') && (
             <>
               <div>
                 <Label className="text-sm font-medium">
@@ -127,6 +127,121 @@ export function PropertiesPanel() {
                 />
                 <div className="text-xs text-muted-foreground mt-1">
                   {Math.round((selectedShape as RectangleShape).height)} px
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Dimensions - L-Shape */}
+          {selectedShape.type === 'lshape' && (
+            <>
+              <div className="col-span-2 text-sm font-medium text-muted-foreground">
+                Outer Dimensions
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label className="text-sm font-medium">
+                    Width ({getUnitLabel(viewSettings.measurementSystem)})
+                  </Label>
+                  <input
+                    type="number"
+                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    value={convertToDisplayUnit(
+                      (selectedShape as LShape).width,
+                      viewSettings.measurementSystem
+                    )}
+                    onChange={(e) => {
+                      const pixels = convertFromDisplayUnit(
+                        parseFloat(e.target.value) || 0,
+                        viewSettings.measurementSystem
+                      );
+                      handleUpdate({ width: Math.max(40, pixels) });
+                    }}
+                    className="w-full mt-1 px-2 py-1 border rounded text-sm"
+                  />
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {Math.round((selectedShape as LShape).width)} px
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium">
+                    Height ({getUnitLabel(viewSettings.measurementSystem)})
+                  </Label>
+                  <input
+                    type="number"
+                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    value={convertToDisplayUnit(
+                      (selectedShape as LShape).height,
+                      viewSettings.measurementSystem
+                    )}
+                    onChange={(e) => {
+                      const pixels = convertFromDisplayUnit(
+                        parseFloat(e.target.value) || 0,
+                        viewSettings.measurementSystem
+                      );
+                      handleUpdate({ height: Math.max(40, pixels) });
+                    }}
+                    className="w-full mt-1 px-2 py-1 border rounded text-sm"
+                  />
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {Math.round((selectedShape as LShape).height)} px
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-span-2 text-sm font-medium text-muted-foreground mt-2">
+                Cut-out Dimensions
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label className="text-sm font-medium">
+                    Cut Width ({getUnitLabel(viewSettings.measurementSystem)})
+                  </Label>
+                  <input
+                    type="number"
+                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    value={convertToDisplayUnit(
+                      (selectedShape as LShape).cutWidth,
+                      viewSettings.measurementSystem
+                    )}
+                    onChange={(e) => {
+                      const pixels = convertFromDisplayUnit(
+                        parseFloat(e.target.value) || 0,
+                        viewSettings.measurementSystem
+                      );
+                      const lshape = selectedShape as LShape;
+                      handleUpdate({ cutWidth: Math.max(10, Math.min(pixels, lshape.width - 10)) });
+                    }}
+                    className="w-full mt-1 px-2 py-1 border rounded text-sm"
+                  />
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {Math.round((selectedShape as LShape).cutWidth)} px
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium">
+                    Cut Height ({getUnitLabel(viewSettings.measurementSystem)})
+                  </Label>
+                  <input
+                    type="number"
+                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    value={convertToDisplayUnit(
+                      (selectedShape as LShape).cutHeight,
+                      viewSettings.measurementSystem
+                    )}
+                    onChange={(e) => {
+                      const pixels = convertFromDisplayUnit(
+                        parseFloat(e.target.value) || 0,
+                        viewSettings.measurementSystem
+                      );
+                      const lshape = selectedShape as LShape;
+                      handleUpdate({ cutHeight: Math.max(10, Math.min(pixels, lshape.height - 10)) });
+                    }}
+                    className="w-full mt-1 px-2 py-1 border rounded text-sm"
+                  />
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {Math.round((selectedShape as LShape).cutHeight)} px
+                  </div>
                 </div>
               </div>
             </>

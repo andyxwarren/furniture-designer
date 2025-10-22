@@ -120,6 +120,10 @@ export const useDesignerStore = create<DesignerState>()(
             const shape = state.shapes.find((s) => s.id === id);
             if (shape) {
               Object.assign(shape, updates);
+              // Save history after update to enable undo/redo
+              // Note: This will be called frequently during drag/transform operations
+              // Consider implementing debouncing if performance becomes an issue
+              get().saveHistory();
             }
           }),
 
@@ -305,6 +309,8 @@ export const useDesignerStore = create<DesignerState>()(
       {
         name: 'furniture-designer-storage',
         partialize: (state) => ({
+          shapes: state.shapes,
+          layers: state.layers,
           viewSettings: state.viewSettings,
         }),
       }

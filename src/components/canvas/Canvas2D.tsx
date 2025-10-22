@@ -28,6 +28,7 @@ export function Canvas2D() {
   const [tempShape, setTempShape] = useState<Shape | null>(null);
   const [isPanning, setIsPanning] = useState(false);
   const [isSpacePressed, setIsSpacePressed] = useState(false);
+  const [measurePoints, setMeasurePoints] = useState<{ x: number; y: number }[]>([]);
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
@@ -47,6 +48,13 @@ export function Canvas2D() {
       transformerRef.current.nodes([]);
     }
   }, [selectedShapeIds]);
+
+  // Clear measurement points when switching tools
+  useEffect(() => {
+    if (currentTool !== 'measure') {
+      setMeasurePoints([]);
+    }
+  }, [currentTool]);
 
   // Handle keyboard for space panning
   useEffect(() => {
@@ -132,6 +140,21 @@ export function Canvas2D() {
         selectShape(clickedShape.id, e.evt.shiftKey);
       } else {
         deselectAll();
+      }
+    } else if (currentTool === 'measure') {
+      // Handle measure tool clicks
+      const snappedX = snapToGrid(pointerPos.x, viewSettings.gridSize, viewSettings.snapToGrid);
+      const snappedY = snapToGrid(pointerPos.y, viewSettings.gridSize, viewSettings.snapToGrid);
+
+      if (measurePoints.length === 0) {
+        // First click - set start point
+        setMeasurePoints([{ x: snappedX, y: snappedY }]);
+      } else if (measurePoints.length === 1) {
+        // Second click - set end point
+        setMeasurePoints([...measurePoints, { x: snappedX, y: snappedY }]);
+      } else {
+        // Third click - reset and start new measurement
+        setMeasurePoints([{ x: snappedX, y: snappedY }]);
       }
     } else {
       // Start drawing
@@ -457,6 +480,100 @@ export function Canvas2D() {
     }
   };
 
+  const renderMeasurement = () => {
+    if (measurePoints.length === 0) return null;
+
+    const startPoint = measurePoints[0];
+
+    if (measurePoints.length === 1) {
+      // Show only start point
+      return (
+        <>
+          <Circle
+            x={startPoint.x}
+            y={startPoint.y}
+            radius={5}
+            fill="#ef4444"
+            stroke="#991b1b"
+            strokeWidth={2}
+          />
+          <Text
+            x={startPoint.x + 10}
+            y={startPoint.y - 10}
+            text="Click to set end point"
+            fontSize={12}
+            fill="#000"
+            padding={4}
+            backgroundColor="#fff"
+          />
+        </>
+      );
+    }
+
+    // Show measurement line with distance
+    const endPoint = measurePoints[1];
+    const dx = endPoint.x - startPoint.x;
+    const dy = endPoint.y - startPoint.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const midX = (startPoint.x + endPoint.x) / 2;
+    const midY = (startPoint.y + endPoint.y) / 2;
+
+    return (
+      <>
+        {/* Measurement line */}
+        <Line
+          points={[startPoint.x, startPoint.y, endPoint.x, endPoint.y]}
+          stroke="#ef4444"
+          strokeWidth={2}
+          dash={[5, 5]}
+        />
+
+        {/* Start point */}
+        <Circle
+          x={startPoint.x}
+          y={startPoint.y}
+          radius={5}
+          fill="#ef4444"
+          stroke="#991b1b"
+          strokeWidth={2}
+        />
+
+        {/* End point */}
+        <Circle
+          x={endPoint.x}
+          y={endPoint.y}
+          radius={5}
+          fill="#ef4444"
+          stroke="#991b1b"
+          strokeWidth={2}
+        />
+
+        {/* Distance label */}
+        <Text
+          x={midX}
+          y={midY - 20}
+          text={`${convertToDisplayUnit(distance, viewSettings.measurementSystem)}${getUnitLabel(viewSettings.measurementSystem)}`}
+          fontSize={14}
+          fontStyle="bold"
+          fill="#000"
+          padding={6}
+          align="center"
+          offsetX={40}
+        />
+
+        {/* Helper text */}
+        <Text
+          x={endPoint.x + 10}
+          y={endPoint.y + 10}
+          text="Click to start new measurement"
+          fontSize={11}
+          fill="#666"
+          padding={4}
+        />
+      </>
+    );
+  };
+
   return (
     <div className="flex-1 bg-gray-100 flex items-center justify-center relative">
       <Stage
@@ -481,6 +598,7 @@ export function Canvas2D() {
           {renderGrid()}
           {shapes.map((shape) => renderShape(shape, selectedShapeIds.includes(shape.id)))}
           {tempShape && renderShape(tempShape, false)}
+          {renderMeasurement()}
           <Transformer
             ref={transformerRef}
             boundBoxFunc={(oldBox, newBox) => {
