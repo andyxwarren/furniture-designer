@@ -2,7 +2,14 @@ import { useDesignerStore } from '@/store/useDesignerStore';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Trash2, Square } from 'lucide-react';
-import { convertToDisplayUnit, getUnitLabel, convertFromDisplayUnit } from '@/utils/measurements';
+import {
+  convertToDisplayUnit,
+  getUnitLabel,
+  convertFromDisplayUnit,
+  getStepSize,
+  getMinDimensionPixels,
+  getMinDimensionLabel
+} from '@/utils/measurements';
 import type { CircleShape, RectangleShape, LShape } from '@/types/shapes';
 
 export function PropertiesPanel() {
@@ -30,6 +37,11 @@ export function PropertiesPanel() {
   const handleUpdate = (updates: any) => {
     updateShape(selectedShape.id, updates);
   };
+
+  // Get smart step and minimum based on current measurement system
+  const stepSize = getStepSize(viewSettings.measurementSystem);
+  const minPixels = getMinDimensionPixels(viewSettings.measurementSystem);
+  const minLabel = getMinDimensionLabel(viewSettings.measurementSystem);
 
   return (
     <div className="h-full overflow-y-auto">
@@ -86,7 +98,7 @@ export function PropertiesPanel() {
                 </Label>
                 <input
                   type="number"
-                  step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                  step={stepSize}
                   value={convertToDisplayUnit(
                     (selectedShape as RectangleShape).width,
                     viewSettings.measurementSystem
@@ -96,12 +108,12 @@ export function PropertiesPanel() {
                       parseFloat(e.target.value) || 0,
                       viewSettings.measurementSystem
                     );
-                    handleUpdate({ width: Math.max(20, pixels) });
+                    handleUpdate({ width: Math.max(minPixels, pixels) });
                   }}
                   className="w-full mt-1 px-3 py-2 border rounded text-sm"
                 />
                 <div className="text-xs text-muted-foreground mt-1">
-                  {Math.round((selectedShape as RectangleShape).width)} px
+                  {Math.round((selectedShape as RectangleShape).width)} px · Min: {minLabel}
                 </div>
               </div>
 
@@ -111,7 +123,7 @@ export function PropertiesPanel() {
                 </Label>
                 <input
                   type="number"
-                  step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                  step={stepSize}
                   value={convertToDisplayUnit(
                     (selectedShape as RectangleShape).height,
                     viewSettings.measurementSystem
@@ -121,12 +133,12 @@ export function PropertiesPanel() {
                       parseFloat(e.target.value) || 0,
                       viewSettings.measurementSystem
                     );
-                    handleUpdate({ height: Math.max(20, pixels) });
+                    handleUpdate({ height: Math.max(minPixels, pixels) });
                   }}
                   className="w-full mt-1 px-3 py-2 border rounded text-sm"
                 />
                 <div className="text-xs text-muted-foreground mt-1">
-                  {Math.round((selectedShape as RectangleShape).height)} px
+                  {Math.round((selectedShape as RectangleShape).height)} px · Min: {minLabel}
                 </div>
               </div>
             </>
@@ -145,7 +157,7 @@ export function PropertiesPanel() {
                   </Label>
                   <input
                     type="number"
-                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    step={stepSize}
                     value={convertToDisplayUnit(
                       (selectedShape as LShape).width,
                       viewSettings.measurementSystem
@@ -155,12 +167,12 @@ export function PropertiesPanel() {
                         parseFloat(e.target.value) || 0,
                         viewSettings.measurementSystem
                       );
-                      handleUpdate({ width: Math.max(40, pixels) });
+                      handleUpdate({ width: Math.max(minPixels * 2, pixels) });
                     }}
                     className="w-full mt-1 px-2 py-1 border rounded text-sm"
                   />
                   <div className="text-xs text-muted-foreground mt-1">
-                    {Math.round((selectedShape as LShape).width)} px
+                    {Math.round((selectedShape as LShape).width)} px · Min: {minLabel}
                   </div>
                 </div>
                 <div>
@@ -169,7 +181,7 @@ export function PropertiesPanel() {
                   </Label>
                   <input
                     type="number"
-                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    step={stepSize}
                     value={convertToDisplayUnit(
                       (selectedShape as LShape).height,
                       viewSettings.measurementSystem
@@ -179,12 +191,12 @@ export function PropertiesPanel() {
                         parseFloat(e.target.value) || 0,
                         viewSettings.measurementSystem
                       );
-                      handleUpdate({ height: Math.max(40, pixels) });
+                      handleUpdate({ height: Math.max(minPixels * 2, pixels) });
                     }}
                     className="w-full mt-1 px-2 py-1 border rounded text-sm"
                   />
                   <div className="text-xs text-muted-foreground mt-1">
-                    {Math.round((selectedShape as LShape).height)} px
+                    {Math.round((selectedShape as LShape).height)} px · Min: {minLabel}
                   </div>
                 </div>
               </div>
@@ -199,7 +211,7 @@ export function PropertiesPanel() {
                   </Label>
                   <input
                     type="number"
-                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    step={stepSize}
                     value={convertToDisplayUnit(
                       (selectedShape as LShape).cutWidth,
                       viewSettings.measurementSystem
@@ -210,7 +222,7 @@ export function PropertiesPanel() {
                         viewSettings.measurementSystem
                       );
                       const lshape = selectedShape as LShape;
-                      handleUpdate({ cutWidth: Math.max(10, Math.min(pixels, lshape.width - 10)) });
+                      handleUpdate({ cutWidth: Math.max(minPixels / 2, Math.min(pixels, lshape.width - minPixels / 2)) });
                     }}
                     className="w-full mt-1 px-2 py-1 border rounded text-sm"
                   />
@@ -224,7 +236,7 @@ export function PropertiesPanel() {
                   </Label>
                   <input
                     type="number"
-                    step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                    step={stepSize}
                     value={convertToDisplayUnit(
                       (selectedShape as LShape).cutHeight,
                       viewSettings.measurementSystem
@@ -235,7 +247,7 @@ export function PropertiesPanel() {
                         viewSettings.measurementSystem
                       );
                       const lshape = selectedShape as LShape;
-                      handleUpdate({ cutHeight: Math.max(10, Math.min(pixels, lshape.height - 10)) });
+                      handleUpdate({ cutHeight: Math.max(minPixels / 2, Math.min(pixels, lshape.height - minPixels / 2)) });
                     }}
                     className="w-full mt-1 px-2 py-1 border rounded text-sm"
                   />
@@ -254,7 +266,7 @@ export function PropertiesPanel() {
               </Label>
               <input
                 type="number"
-                step={viewSettings.measurementSystem === 'millimeters' ? '1' : '0.1'}
+                step={stepSize}
                 value={convertToDisplayUnit(
                   (selectedShape as CircleShape).radius * 2,
                   viewSettings.measurementSystem
@@ -264,7 +276,7 @@ export function PropertiesPanel() {
                     parseFloat(e.target.value) || 0,
                     viewSettings.measurementSystem
                   );
-                  const newRadius = Math.max(20, diameterPixels / 2);
+                  const newRadius = Math.max(minPixels / 2, diameterPixels / 2);
                   const circleShape = selectedShape as CircleShape;
                   const centerX = circleShape.x + circleShape.radius;
                   const centerY = circleShape.y + circleShape.radius;
@@ -277,7 +289,7 @@ export function PropertiesPanel() {
                 className="w-full mt-1 px-3 py-2 border rounded text-sm"
               />
               <div className="text-xs text-muted-foreground mt-1">
-                {Math.round((selectedShape as CircleShape).radius * 2)} px
+                {Math.round((selectedShape as CircleShape).radius * 2)} px · Min: {minLabel}
               </div>
             </div>
           )}

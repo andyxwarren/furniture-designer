@@ -3,6 +3,55 @@ import type { MeasurementSystem } from '@/types/shapes';
 export const PIXELS_PER_METER = 40;
 export const SNAP_THRESHOLD = 15;
 
+// Get appropriate step size for input fields based on measurement system
+export function getStepSize(system: MeasurementSystem): number {
+  switch (system) {
+    case 'meters':
+      return 0.01; // 1cm increments
+    case 'centimeters':
+      return 1; // 1cm increments
+    case 'millimeters':
+      return 10; // 10mm increments (easier to work with)
+    case 'feet':
+      return 0.1; // ~3cm increments
+    case 'inches':
+      return 1; // 1 inch increments
+    default:
+      return 0.01;
+  }
+}
+
+// Get reasonable minimum dimension in display units for each system
+export function getMinDimension(system: MeasurementSystem): number {
+  switch (system) {
+    case 'meters':
+      return 0.05; // 5cm minimum (was 50cm before)
+    case 'centimeters':
+      return 5; // 5cm minimum
+    case 'millimeters':
+      return 50; // 50mm minimum (was 500mm before)
+    case 'feet':
+      return 0.16; // ~5cm minimum
+    case 'inches':
+      return 2; // 2 inches (~5cm) minimum
+    default:
+      return 0.05;
+  }
+}
+
+// Convert minimum dimension from display units to pixels
+export function getMinDimensionPixels(system: MeasurementSystem): number {
+  const minInDisplayUnit = getMinDimension(system);
+  return convertFromDisplayUnit(minInDisplayUnit, system);
+}
+
+// Get display-friendly labels for minimums
+export function getMinDimensionLabel(system: MeasurementSystem): string {
+  const min = getMinDimension(system);
+  const unit = getUnitLabel(system);
+  return `${min}${unit}`;
+}
+
 export function convertToDisplayUnit(pixels: number, system: MeasurementSystem): string {
   const meters = pixels / PIXELS_PER_METER;
 

@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Stage, Layer, Rect, Circle, Line, Text, Group, Transformer } from 'react-konva';
 import { useDesignerStore } from '@/store/useDesignerStore';
 import { useResponsiveCanvas } from '@/hooks/useResponsiveCanvas';
-import { snapToGrid } from '@/utils/measurements';
+import { snapToGrid, getMinDimensionPixels } from '@/utils/measurements';
 import { generateShapeId, isPointInShape } from '@/utils/shapeHelpers';
 import type { Shape, RectangleShape, CircleShape, LShape } from '@/types/shapes';
 import { convertToDisplayUnit, getUnitLabel } from '@/utils/measurements';
@@ -33,6 +33,9 @@ export function Canvas2D() {
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const shapeRefs = useRef<Map<string, Konva.Node>>(new Map());
+
+  // Get minimum dimension based on current measurement system
+  const minDimension = getMinDimensionPixels(viewSettings.measurementSystem);
 
   // Update transformer when selection changes
   useEffect(() => {
@@ -221,14 +224,14 @@ export function Canvas2D() {
     if (tempShape.type === 'circle') {
       const dx = snappedX - startPosRef.current.x;
       const dy = snappedY - startPosRef.current.y;
-      const radius = Math.max(20, Math.sqrt(dx * dx + dy * dy));
+      const radius = Math.max(minDimension, Math.sqrt(dx * dx + dy * dy));
       setTempShape({
         ...tempShape,
         radius,
       } as CircleShape);
     } else if (tempShape.type === 'lshape') {
-      const width = Math.max(40, snappedX - startPosRef.current.x);
-      const height = Math.max(40, snappedY - startPosRef.current.y);
+      const width = Math.max(minDimension * 2, snappedX - startPosRef.current.x);
+      const height = Math.max(minDimension * 2, snappedY - startPosRef.current.y);
       setTempShape({
         ...tempShape,
         width,
@@ -237,8 +240,8 @@ export function Canvas2D() {
         cutHeight: height * 0.4,
       } as LShape);
     } else {
-      const width = Math.max(20, snappedX - startPosRef.current.x);
-      const height = Math.max(20, snappedY - startPosRef.current.y);
+      const width = Math.max(minDimension, snappedX - startPosRef.current.x);
+      const height = Math.max(minDimension, snappedY - startPosRef.current.y);
       setTempShape({
         ...tempShape,
         width,
@@ -340,7 +343,7 @@ export function Canvas2D() {
 
         if (shape.type === 'circle') {
           const circleShape = shape as CircleShape;
-          const newRadius = Math.max(20, circleShape.radius * scaleX);
+          const newRadius = Math.max(minDimension, circleShape.radius * scaleX);
           updateShape(shape.id, {
             x: node.x(),
             y: node.y(),
@@ -352,8 +355,8 @@ export function Canvas2D() {
           updateShape(shape.id, {
             x: node.x(),
             y: node.y(),
-            width: Math.max(20, rectShape.width * scaleX),
-            height: Math.max(20, rectShape.height * scaleY),
+            width: Math.max(minDimension, rectShape.width * scaleX),
+            height: Math.max(minDimension, rectShape.height * scaleY),
             rotation: node.rotation(),
           });
         }
